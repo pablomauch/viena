@@ -608,7 +608,10 @@ function arLoop(){
 $("#bAR").onclick=openAR; $("#bAR2").onclick=openAR; $("#arClose").onclick=closeAR;
 
 /* ---- ajustes voz premium ---- */
-function syncPrem(){ const p=prefs.prov||"device"; document.querySelectorAll("#provSeg button").forEach(b=>b.classList.toggle("on",b.dataset.p===p)); $("#premBox").classList.toggle("hidden",p==="device"); $("#oVoice").classList.toggle("hidden",p!=="openai"); $("#eVoice").classList.toggle("hidden",p!=="eleven"); $("#apiKey").value=prefs.key||""; $("#oVoice").value=prefs.ovoice||"coral"; $("#eVoice").value=prefs.evoice||""; $("#premNote").textContent = p==="device"?"":(premiumOn()?"✓ Voz premium activa.":"Peguen la clave y toquen Guardar."); }
+function syncPrem(){ const p=prefs.prov||"device"; document.querySelectorAll("#provSeg button").forEach(b=>b.classList.toggle("on",b.dataset.p===p)); $("#premBox").classList.toggle("hidden",p==="device"); $("#oVoice").classList.toggle("hidden",p!=="openai"); $("#eVoice").classList.toggle("hidden",p!=="eleven"); $("#apiKey").value=prefs.key||""; $("#oVoice").value=prefs.ovoice||"coral"; $("#eVoice").value=prefs.evoice||""; $("#premNote").textContent = p==="device"?"":(premiumOn()?"✓ Voz premium activa.":(()=>{ let b=null; try{ b=JSON.parse(localStorage.getItem("bud_prefs")||"null"); }catch(e){}
+   if(!b) return "Peguen la clave y toquen Guardar. (Esta app no ve los datos de la de Budapest: seguramente una está instalada en la pantalla de inicio y la otra se abre en Safari, y el iPhone las separa.)";
+   if(!b.key) return "Peguen la clave y toquen Guardar. (La app de Budapest de este mismo navegador no tiene clave guardada.)";
+   return "Peguen la clave y toquen Guardar."; })()); }
 document.querySelectorAll("#provSeg button").forEach(b=>b.onclick=()=>{ prefs.prov=b.dataset.p; if(prefs.prov==="device"){} store.set("vie_prefs",prefs); premiumBroken=false; syncPrem(); });
 $("#bPremSave").onclick=()=>{ prefs.key=$("#apiKey").value.trim(); prefs.ovoice=$("#oVoice").value; prefs.evoice=$("#eVoice").value.trim(); store.set("vie_prefs",prefs); premiumBroken=false; audioCache.clear(); syncPrem(); unlockAudio(); say("Hola, soy su guía en Budapest. Así va a sonar la voz durante el resto del paseo. ¿Seguimos?","Prueba de voz premium"); };
 const _openSheet=openSheet; openSheet=function(on){ _openSheet(on); if(on) syncPrem(); };
