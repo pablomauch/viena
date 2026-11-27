@@ -482,11 +482,11 @@ function renderList(){
   const n=new Date();
   $("#list").innerHTML=`<div class="btns" style="margin:0 0 12px"><button class="btn" id="bReorder">🔁 Reordenar desde acá</button><button class="btn" id="bToPlan">🗺️ Editar el plan</button></div>`+STOPS.map((s,i)=>`<button class="it ${visited[s.id]?"done":""} ${i===idx?"cur":""}" data-i="${i}" style="width:100%;text-align:left">
     <div class="th" style="${thumbStyle(s.id)}">${thumbInner(s.id)}<span class="n">${visited[s.id]?"✓":i+1}</span></div>
-    <div class="nm"><b>${s.name}</b><span>${hoursText(s,n.getDay())} · ~${s.visit} min</span></div><span class="li-mark ${visited[s.id]?"on":""}" data-m="${i}" role="button" style="display:flex;align-items:center;justify-content:center">${visited[s.id]?"✓":"○"}</span></button>`).join("")+`<p class="note">Toquen ○ / ✓ para marcar lo que ya visitaron. Toquen un lugar para ir hacia él.</p>`;
+    <div class="nm"><b>${s.name}</b><span>${hoursText(s,n.getDay())} · ~${s.visit} min</span></div><span class="li-mark ${visited[s.id]?"on":""}" data-m="${i}" role="button" style="display:flex;align-items:center;justify-content:center">${visited[s.id]?"✓":"○"}</span></button>`).join("")+`<p class="note">Toquen un lugar para ir hacia él ahora, desde donde están, aunque no sea el que sigue. Toquen ○ / ✓ para marcar lo que ya visitaron.</p>`;
   $("#bReorder").onclick=()=>{ view="guide"; reorderFromHere(); window.scrollTo({top:0}); };
   $("#bToPlan").onclick=goPlanner;
   document.querySelectorAll("#list .li-mark").forEach(el=>el.onclick=(e)=>{ e.stopPropagation(); const s=STOPS[+el.dataset.m]; visited[s.id]=!visited[s.id]; save(); renderList(); refreshMarkers(); $("#prog").innerHTML=STOPS.map((x,i)=>`<i class="${visited[x.id]?"d":""} ${i===idx?"c":""}"></i>`).join(""); });
-  document.querySelectorAll("#list .it").forEach(el=>el.onclick=()=>{ idx=+el.dataset.i; mode="walk"; view="guide"; startLeg(); render(); window.scrollTo({top:0}); });
+  document.querySelectorAll("#list .it").forEach(el=>el.onclick=()=>goToPlace(STOPS[+el.dataset.i].id));
 }
 function tick(){
   $("#clock").textContent=hhmm(new Date());
@@ -510,7 +510,11 @@ function arrive(auto){
   if(!told["stop_"+STOPS[idx].id] || !auto){ markTold("stop_"+STOPS[idx].id); if(autoVoice||!auto){ chainOn=true; const n=(CHAPTERS[STOPS[idx].id]||[]).length; say(`Llegamos. ${STOPS[idx].narr}`,STOPS[idx].name); } }
   window.scrollTo({top:0,behavior:"smooth"});
 }
-function nextUnvisited(){ for(let k=1;k<=STOPS.length;k++){ const j=(idx+k)%STOPS.length; if(!visited[STOPS[j].id]) return j; } return -1; }
+function nextUnvisited(){
+  /* si siguieron el orden, el siguiente del plan; si saltaron lugares, el pendiente más cercano a donde están */
+  const pend=STOPS.map((s,j)=>j).filter(j=>j!==idx&&!visited[STOPS[j].id]); if(!pend.length) return -1;
+  const skipped=pend.some(j=>j<idx); if(!skipped) return pend[0];
+  const here=pos||STOPS[idx]; return pend.reduce((b,j)=>walkD(here,STOPS[j])<walkD(here,STOPS[b])?j:b,pend[0]); }
 function goNext(){
   const nx=nextUnvisited();
   if(nx<0){ say("Terminamos el recorrido de hoy. Gracias por caminar Viena conmigo. Desde aquí, el hotel queda a "+(walkD(pos||STOPS[idx],HOTEL)/1000).toFixed(1).replace(".",",")+" kilómetros. Descansen, que mañana hay más.","Fin del día"); toast("🏁 ¡Día completo!"); goPlanner(); return; }

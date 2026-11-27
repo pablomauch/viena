@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Viena">
 <meta name="theme-color" content="#0b101a">
-<meta name="build" content="20261127123807">
+<meta name="build" content="20261127132647">
 <title>Viena a pie · Audioguía</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -600,7 +600,7 @@ html,body{overscroll-behavior-y:contain}
         </div>
         <p class="note" id="manualNote"></p>
         <div class="feed" id="feed"></div>
-        <button class="more" id="bSkip" style="display:block;margin:6px auto 0;color:var(--mute)">Saltar este lugar ⏭</button>
+        <button class="more" id="bOther" style="display:block;margin:6px auto 0">🔀 Ir a otro lugar del recorrido</button><button class="more" id="bSkip" style="display:block;margin:6px auto 0;color:var(--mute)">Saltar este lugar ⏭</button>
       </div>
     </div>
 
@@ -623,7 +623,7 @@ html,body{overscroll-behavior-y:contain}
       <div class="box quiz" id="quizBox"><h3>🧠 Trivia · <span id="quizPts"></span></h3><div id="quizQ" style="font-weight:700;margin-bottom:8px"></div><div id="quizO"></div><div id="quizR" class="ans hidden"></div></div>
       <div class="box reto"><h3>🎯 Reto</h3><div id="sRetoTxt"></div><button class="more" id="bAns">Ver respuesta</button><div class="ans hidden" id="sAns"></div></div>
       <div class="box"><h3>💡 Datos prácticos</h3><div id="sTipTxt" style="color:var(--mute);font-size:15px"></div></div>
-      <div class="btns" style="margin-top:14px"><button class="btn gold full" id="bNext"></button></div>
+      <div class="btns" style="margin-top:14px"><button class="btn gold full" id="bNext"></button><button class="btn full" id="bOther2">🔀 Elegir otro destino</button></div>
     </div>
 
     <!-- LISTA -->
@@ -658,7 +658,7 @@ html,body{overscroll-behavior-y:contain}
     <div class="narr" id="pdNarr"></div>
     <div class="box"><h3>💡 Consejo</h3><div id="pdTip" style="color:var(--mute);font-size:15px"></div></div>
     <p class="note" id="pdMore"></p>
-    <div class="btns"><button class="btn full gold" id="pdAdd"></button><a class="btn full" id="pdMaps" target="_blank" rel="noopener">🗺️ Cómo llegar</a></div>
+    <div class="btns"><button class="btn full terra" id="pdGo">🧭 Ir ahora, desde donde estoy</button><button class="btn full gold" id="pdAdd"></button><a class="btn full" id="pdMaps" target="_blank" rel="noopener">🗺️ Cómo llegar</a></div>
   </div>
 </div>
 
@@ -728,7 +728,7 @@ html,body{overscroll-behavior-y:contain}
 
 <div class="toast" id="toast"></div>
 <script>
-const BUILD="20261127123807";
+const BUILD="20261127132647";
 /* ======================= CATÁLOGO DE LUGARES =======================
    cats: imperdible | dia | noche | comida
    hours: [Dom,Lun,Mar,Mié,Jue,Vie,Sáb]  ""=cerrado · "24h" · "HH:MM-HH:MM"
@@ -2639,11 +2639,11 @@ function renderList(){
   const n=new Date();
   $("#list").innerHTML=`<div class="btns" style="margin:0 0 12px"><button class="btn" id="bReorder">🔁 Reordenar desde acá</button><button class="btn" id="bToPlan">🗺️ Editar el plan</button></div>`+STOPS.map((s,i)=>`<button class="it ${visited[s.id]?"done":""} ${i===idx?"cur":""}" data-i="${i}" style="width:100%;text-align:left">
     <div class="th" style="${thumbStyle(s.id)}">${thumbInner(s.id)}<span class="n">${visited[s.id]?"✓":i+1}</span></div>
-    <div class="nm"><b>${s.name}</b><span>${hoursText(s,n.getDay())} · ~${s.visit} min</span></div><span class="li-mark ${visited[s.id]?"on":""}" data-m="${i}" role="button" style="display:flex;align-items:center;justify-content:center">${visited[s.id]?"✓":"○"}</span></button>`).join("")+`<p class="note">Toquen ○ / ✓ para marcar lo que ya visitaron. Toquen un lugar para ir hacia él.</p>`;
+    <div class="nm"><b>${s.name}</b><span>${hoursText(s,n.getDay())} · ~${s.visit} min</span></div><span class="li-mark ${visited[s.id]?"on":""}" data-m="${i}" role="button" style="display:flex;align-items:center;justify-content:center">${visited[s.id]?"✓":"○"}</span></button>`).join("")+`<p class="note">Toquen un lugar para ir hacia él ahora, desde donde están, aunque no sea el que sigue. Toquen ○ / ✓ para marcar lo que ya visitaron.</p>`;
   $("#bReorder").onclick=()=>{ view="guide"; reorderFromHere(); window.scrollTo({top:0}); };
   $("#bToPlan").onclick=goPlanner;
   document.querySelectorAll("#list .li-mark").forEach(el=>el.onclick=(e)=>{ e.stopPropagation(); const s=STOPS[+el.dataset.m]; visited[s.id]=!visited[s.id]; save(); renderList(); refreshMarkers(); $("#prog").innerHTML=STOPS.map((x,i)=>`<i class="${visited[x.id]?"d":""} ${i===idx?"c":""}"></i>`).join(""); });
-  document.querySelectorAll("#list .it").forEach(el=>el.onclick=()=>{ idx=+el.dataset.i; mode="walk"; view="guide"; startLeg(); render(); window.scrollTo({top:0}); });
+  document.querySelectorAll("#list .it").forEach(el=>el.onclick=()=>goToPlace(STOPS[+el.dataset.i].id));
 }
 function tick(){
   $("#clock").textContent=hhmm(new Date());
@@ -2667,7 +2667,11 @@ function arrive(auto){
   if(!told["stop_"+STOPS[idx].id] || !auto){ markTold("stop_"+STOPS[idx].id); if(autoVoice||!auto){ chainOn=true; const n=(CHAPTERS[STOPS[idx].id]||[]).length; say(`Llegamos. ${STOPS[idx].narr}`,STOPS[idx].name); } }
   window.scrollTo({top:0,behavior:"smooth"});
 }
-function nextUnvisited(){ for(let k=1;k<=STOPS.length;k++){ const j=(idx+k)%STOPS.length; if(!visited[STOPS[j].id]) return j; } return -1; }
+function nextUnvisited(){
+  /* si siguieron el orden, el siguiente del plan; si saltaron lugares, el pendiente más cercano a donde están */
+  const pend=STOPS.map((s,j)=>j).filter(j=>j!==idx&&!visited[STOPS[j].id]); if(!pend.length) return -1;
+  const skipped=pend.some(j=>j<idx); if(!skipped) return pend[0];
+  const here=pos||STOPS[idx]; return pend.reduce((b,j)=>walkD(here,STOPS[j])<walkD(here,STOPS[b])?j:b,pend[0]); }
 function goNext(){
   const nx=nextUnvisited();
   if(nx<0){ say("Terminamos el recorrido de hoy. Gracias por caminar Viena conmigo. Desde aquí, el hotel queda a "+(walkD(pos||STOPS[idx],HOTEL)/1000).toFixed(1).replace(".",",")+" kilómetros. Descansen, que mañana hay más.","Fin del día"); toast("🏁 ¡Día completo!"); goPlanner(); return; }
@@ -3083,6 +3087,30 @@ $("#bStart").onclick=startDay;
    f.textContent="▶ "+b.textContent.replace(/\s*→$/,""); f.classList.toggle("hidden",!show); };
  try{ new IntersectionObserver(es=>{ vis=es[0].isIntersecting; upd(); }).observe(b); }catch(e){}
  f.onclick=()=>b.click(); setInterval(upd,700); })();
+
+/* ---------- ir ahora a un lugar, desde donde estén ---------- */
+function goToPlace(id){
+ const p=P(id); if(!p) return;
+ unlockAudio(); startCompass(); keepAwake(); startGeo();
+ const from=pos?{lat:pos.lat,lng:pos.lng}:null;
+ let i=STOPS.findIndex(s=>s.id===id);
+ if(!STOPS.length){
+  /* sin recorrido en marcha: arranca por este lugar y sigue con lo que falta del día, ordenado desde ahí */
+  const rest=buildDay(curDay,p,dayStart(curDay)+p.visit,true).map(x=>x.p).filter(q=>q.id!==id);
+  STOPS=[p,...rest]; activeDay=curDay; i=0;
+ } else if(i<0){
+  /* no estaba en el recorrido: lo intercala como próximo destino, sin perder el resto */
+  STOPS.splice(idx,0,p); i=idx;
+ }
+ visited[id]=false; idx=i;
+ store.set("vie_active",{day:activeDay||curDay,ids:STOPS.map(s=>s.id),idx});
+ $("#pd").classList.remove("on"); $("#pdBg").classList.remove("on");
+ stopVoice(); beginLeg(false); window.scrollTo({top:0});
+ const d=from?walkD(from,p):null;
+ toast("🧭 Vamos a "+p.name+(d!=null?` · ${d<1000?Math.round(d/10)*10+" m":(d/1000).toFixed(1).replace(".",",")+" km"} desde acá`:""));
+}
+$("#pdGo").onclick=()=>goToPlace(pdId);
+$("#bOther").onclick=$("#bOther2").onclick=()=>{ view="list"; render(); window.scrollTo({top:0}); };
 
 /* ======================= ARRANQUE ======================= */
 view="plan";

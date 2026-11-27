@@ -297,3 +297,27 @@ $("#bStart").onclick=startDay;
    f.textContent="▶ "+b.textContent.replace(/\s*→$/,""); f.classList.toggle("hidden",!show); };
  try{ new IntersectionObserver(es=>{ vis=es[0].isIntersecting; upd(); }).observe(b); }catch(e){}
  f.onclick=()=>b.click(); setInterval(upd,700); })();
+
+/* ---------- ir ahora a un lugar, desde donde estén ---------- */
+function goToPlace(id){
+ const p=P(id); if(!p) return;
+ unlockAudio(); startCompass(); keepAwake(); startGeo();
+ const from=pos?{lat:pos.lat,lng:pos.lng}:null;
+ let i=STOPS.findIndex(s=>s.id===id);
+ if(!STOPS.length){
+  /* sin recorrido en marcha: arranca por este lugar y sigue con lo que falta del día, ordenado desde ahí */
+  const rest=buildDay(curDay,p,dayStart(curDay)+p.visit,true).map(x=>x.p).filter(q=>q.id!==id);
+  STOPS=[p,...rest]; activeDay=curDay; i=0;
+ } else if(i<0){
+  /* no estaba en el recorrido: lo intercala como próximo destino, sin perder el resto */
+  STOPS.splice(idx,0,p); i=idx;
+ }
+ visited[id]=false; idx=i;
+ store.set("vie_active",{day:activeDay||curDay,ids:STOPS.map(s=>s.id),idx});
+ $("#pd").classList.remove("on"); $("#pdBg").classList.remove("on");
+ stopVoice(); beginLeg(false); window.scrollTo({top:0});
+ const d=from?walkD(from,p):null;
+ toast("🧭 Vamos a "+p.name+(d!=null?` · ${d<1000?Math.round(d/10)*10+" m":(d/1000).toFixed(1).replace(".",",")+" km"} desde acá`:""));
+}
+$("#pdGo").onclick=()=>goToPlace(pdId);
+$("#bOther").onclick=$("#bOther2").onclick=()=>{ view="list"; render(); window.scrollTo({top:0}); };
