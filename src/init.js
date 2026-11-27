@@ -2,6 +2,11 @@
 view="plan";
 /* traer la voz elegida en las apps de Budapest o Toledo (mismo sitio) */
 (function migrate(){ try{ if(!localStorage.getItem("vie_prefs")){ const t=JSON.parse(localStorage.getItem("bud_prefs")||localStorage.getItem("toledo_prefs")||"null"); if(t){ ["rate","prov","key","ovoice","evoice","auto","sys","voiceURI","voice","v2"].forEach(k=>{ if(t[k]!=null) prefs[k]=t[k]; }); if(t.voiceURI&&!t.sys) delete prefs.sys; sysLang=prefs.sys||null; store.set("vie_prefs",prefs); if(prefs.rate) rate=prefs.rate; if(prefs.auto===false) autoVoice=false; loadVoices(); } } }catch(e){} })();
+/* la clave de voz premium vive en el teléfono: si acá falta, la toma de la app de Budapest o de Toledo (mismo sitio) */
+(function shareKey(){ try{ if(prefs.key) return;
+  for(const k of ["bud_prefs","toledo_prefs"]){ const t=JSON.parse(localStorage.getItem(k)||"null");
+    if(t&&t.key){ prefs.key=t.key; prefs.prov=t.prov||prefs.prov; if(t.ovoice) prefs.ovoice=t.ovoice; if(t.evoice) prefs.evoice=t.evoice; store.set("vie_prefs",prefs); setTimeout(()=>toast("🔑 Usando la voz premium que configuraron en "+(k==="bud_prefs"?"Budapest":"Toledo")),1500); return; } }
+ }catch(e){} })();
 { const _up=updatePlayer; updatePlayer=function(){ _up();
   /* el reproductor solo aparece cuando hay algo que escuchar: algo sonando o un recorrido en marcha */
   const show=!$("#app").classList.contains("hidden") && (speaking||paused||(view!=="plan"&&STOPS.length>0));
