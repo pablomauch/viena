@@ -30,8 +30,9 @@ function loadVoices(){ if(!synth) return;
   voice=null; if(!sysLang){ voice=voices.find(v=>prefs.voiceURI&&v.voiceURI===prefs.voiceURI)||voices.find(v=>v.name===prefs.voice)||null; if(!voice) sysLang="es-AR"; }
   renderVoices(); }
 if(synth){ loadVoices(); synth.onvoiceschanged=loadVoices; setTimeout(loadVoices,800); }
-function pickSys(l){ sysLang=l; voice=null; prefs.sys=l; delete prefs.voiceURI; delete prefs.voice; store.set("vie_prefs",prefs); renderVoices(); say("Hola, soy su guía por Viena. ¿Les gusta cómo sueno?","Prueba de voz"); }
-function pickVoice(v){ voice=v; sysLang=null; prefs.voiceURI=v.voiceURI; prefs.voice=v.name; delete prefs.sys; store.set("vie_prefs",prefs); renderVoices(); say("Hola, soy su guía por Viena. ¿Les gusta cómo sueno?","Prueba de voz"); }
+const VOICE_TEST="Hola, soy tu guía turístico. Con esta guía vamos a aprender cosas interesantes de la ciudad: su historia, sus leyendas y sus secretos. Así va a sonar mi voz durante todo el recorrido.";
+function pickSys(l){ sysLang=l; voice=null; prefs.sys=l; delete prefs.voiceURI; delete prefs.voice; store.set("vie_prefs",prefs); renderVoices(); say(VOICE_TEST,"Prueba de voz"); }
+function pickVoice(v){ voice=v; sysLang=null; prefs.voiceURI=v.voiceURI; prefs.voice=v.name; delete prefs.sys; store.set("vie_prefs",prefs); renderVoices(); say(VOICE_TEST,"Prueba de voz"); }
 function renderVoices(){
   const box=$("#vlist"); if(!box) return;
   let h=`<div class="row-t" style="margin-top:4px">La voz que eligieron en el iPhone</div><p style="color:var(--mute);font-size:13.5px;margin:2px 0 8px">Usa la voz tildada en <b>Ajustes → Accesibilidad → Contenido leído → Voces</b> para ese país, incluidas las <b>mejoradas</b>.</p>`;
@@ -540,7 +541,7 @@ $("#bSet").onclick=()=>openSheet(true);
 $("#sheetBg").onclick=()=>openSheet(false);
 document.querySelectorAll("#rateSeg button").forEach(b=>b.onclick=()=>{ rate=+b.dataset.r; prefs.rate=rate; store.set("vie_prefs",prefs); syncSet(); });
 $("#autoSw").onclick=()=>{ autoVoice=!autoVoice; prefs.auto=autoVoice; store.set("vie_prefs",prefs); syncSet(); };
-$("#bTest").onclick=()=>say("Bienvenidos a Viena, la capital del vals y del café. Así va a sonar su guía durante estos días.","Prueba de voz");
+$("#bTest").onclick=()=>say(VOICE_TEST,"Prueba de voz");
 
 /* inicio */
 let waitingStart=false;
@@ -613,7 +614,7 @@ function syncPrem(){ const p=prefs.prov||"device"; document.querySelectorAll("#p
    if(!b.key) return "Peguen la clave y toquen Guardar. (La app de Budapest de este mismo navegador no tiene clave guardada.)";
    return "Peguen la clave y toquen Guardar."; })()); }
 document.querySelectorAll("#provSeg button").forEach(b=>b.onclick=()=>{ prefs.prov=b.dataset.p; if(prefs.prov==="device"){} store.set("vie_prefs",prefs); premiumBroken=false; syncPrem(); });
-$("#bPremSave").onclick=()=>{ prefs.key=$("#apiKey").value.trim(); prefs.ovoice=$("#oVoice").value; prefs.evoice=$("#eVoice").value.trim(); store.set("vie_prefs",prefs); premiumBroken=false; audioCache.clear(); syncPrem(); unlockAudio(); say("Hola, soy su guía en Budapest. Así va a sonar la voz durante el resto del paseo. ¿Seguimos?","Prueba de voz premium"); };
+$("#bPremSave").onclick=()=>{ prefs.key=$("#apiKey").value.trim(); prefs.ovoice=$("#oVoice").value; prefs.evoice=$("#eVoice").value.trim(); store.set("vie_prefs",prefs); premiumBroken=false; audioCache.clear(); syncPrem(); unlockAudio(); say(VOICE_TEST,"Prueba de voz premium"); };
 const _openSheet=openSheet; openSheet=function(on){ _openSheet(on); if(on) syncPrem(); };
 $("#bSet").onclick=()=>openSheet(true); $("#sheetBg").onclick=()=>openSheet(false);
 
