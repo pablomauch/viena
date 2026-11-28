@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Viena">
 <meta name="theme-color" content="#0b101a">
-<meta name="build" content="20261129002731">
+<meta name="build" content="20261129003905">
 <title>Viena a pie · Audioguía</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -284,6 +284,8 @@ body.mapfull .topbar{display:none}
 /* hojas: el ✕ queda fijo arriba a la derecha */
 .sheet .pdbar{margin-right:-12px}
 .sheet .pdbar .pdx{margin-top:0;color:#fff;font-size:18px;cursor:pointer}
+#bList{width:auto;border-radius:18px;padding:0 12px;font-size:13px;font-weight:800;letter-spacing:.01em}
+#bList.on{background:var(--gold,#e6a92e);color:#0b101a}
 /* ===== BUDAPEST: acentos ===== */
 :root{--gold:#e6b85c;--gold2:#f4d28c;--paprika:#d2462f;--night:#7c8cff}
 .title em{color:var(--gold2)}
@@ -533,7 +535,7 @@ html,body{overscroll-behavior-y:contain}
         <span class="pill" id="score">⭐ 0</span><span class="pill" id="clock">--:--</span>
         <span class="pill" id="gps">GPS…</span>
         <button class="iconbtn" id="bPlanTop" aria-label="Plan">🗺️</button>
-        <button class="iconbtn" id="bList" aria-label="Recorrido">☰</button>
+        <button class="iconbtn hidden" id="bList" aria-label="Lista de paradas">Paradas</button>
         <button class="iconbtn" id="bSet" aria-label="Ajustes">⚙️</button>
       </div>
     </div>
@@ -729,12 +731,15 @@ html,body{overscroll-behavior-y:contain}
   <div class="box" style="margin-top:16px"><b>¿Quieren una voz más natural?</b>
     <div style="color:var(--mute);font-size:14px;margin-top:6px">En iPhone: <b>Ajustes → Accesibilidad → Contenido leído → Voces → Español (Argentina)</b>. Bajen la versión <b>mejorada</b> de Isabela o Diego y déjenla tildada. Después elijan aquí <b>Voz de Argentina</b>. Si recién la bajaron, cierren la app del todo y vuelvan a abrirla.</div></div>
   <div class="btns"><button class="btn full" id="bTest">🔊 Probar voz</button></div>
+  <h2 style="margin-top:26px">Empezar de cero</h2>
+  <p style="color:var(--mute);font-size:14px;margin:6px 0 0">Borra el plan, los lugares marcados como visitados, las historias ya escuchadas, el prólogo y la trivia, para vivir la experiencia como nueva. La voz elegida se mantiene.</p>
+  <div class="btns"><button class="btn full terra" id="bReset">↺ Reiniciar la experiencia</button></div>
 </div>
 
 
 <div class="toast" id="toast"></div>
 <script>
-const BUILD="20261129002731";
+const BUILD="20261129003905";
 /* ======================= CATÁLOGO DE LUGARES =======================
    cats: imperdible | dia | noche | comida
    hours: [Dom,Lun,Mar,Mié,Jue,Vie,Sáb]  ""=cerrado · "24h" · "HH:MM-HH:MM"
@@ -2649,7 +2654,7 @@ function setBg(el,id){ el.setAttribute("style",thumbStyle(id)); el.innerHTML=thu
 function render(){
   $("#plan").classList.toggle("hidden",view!=="plan");
   $("#prog").classList.toggle("hidden",view==="plan"||!STOPS.length);
-  $("#bPlanTop").classList.toggle("on",view==="plan");
+  $("#bPlanTop").classList.toggle("on",view==="plan"); $("#bList").classList.toggle("hidden",!STOPS.length||view==="plan"); $("#bList").classList.toggle("on",view==="list");
   if(view==="plan"||!STOPS.length){ $("#walk").classList.add("hidden"); $("#stop").classList.add("hidden"); $("#list").classList.add("hidden"); if(view!=="plan"){ view="plan"; $("#plan").classList.remove("hidden"); } updatePlayer(); return; }
   const s=STOPS[idx];
   $("#walk").classList.toggle("hidden",view!=="guide"||mode!=="walk");
@@ -3191,6 +3196,14 @@ updStoryCount(); $("#score").textContent="⭐ "+quizState.score;
 $("#bNextStory").onclick=()=>{ unlockAudio(); const s=STOPS[idx], ch=CHAPTERS[s.id]||[]; if(!ch.some((c,k)=>!told["ch_"+s.id+"_"+k])){ toast("Ya les conté todas las historias de este lugar"); return; } nextStory(); };
 /* botón ✕ arriba en todas las hojas */
 document.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{ const k=b.dataset.x; if(k==="tips") openTips(false); else if(k==="pro") openProl(false); else openSheet(false); });
+/* reiniciar la experiencia: borra todo lo guardado menos la voz */
+{ let arm=false, t=null; const b=$("#bReset");
+  if(b) b.onclick=()=>{
+    if(!arm){ arm=true; b.textContent="Toquen otra vez para borrar todo"; clearTimeout(t); t=setTimeout(()=>{ arm=false; b.textContent="↺ Reiniciar la experiencia"; },5000); return; }
+    try{ stopVoice(); }catch(e){}
+    try{ Object.keys(localStorage).filter(k=>k.startsWith("vie_")&&k!=="vie_prefs").forEach(k=>localStorage.removeItem(k)); }catch(e){}
+    toast("✓ Listo: la app quedó como nueva"); setTimeout(()=>location.replace(location.pathname+"?v="+Date.now()),900);
+  }; }
 
 /* ---- reproductor del prólogo ---- */
 let prolOn=false, lastProl="";

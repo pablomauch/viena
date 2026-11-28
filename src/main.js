@@ -458,7 +458,7 @@ function setBg(el,id){ el.setAttribute("style",thumbStyle(id)); el.innerHTML=thu
 function render(){
   $("#plan").classList.toggle("hidden",view!=="plan");
   $("#prog").classList.toggle("hidden",view==="plan"||!STOPS.length);
-  $("#bPlanTop").classList.toggle("on",view==="plan");
+  $("#bPlanTop").classList.toggle("on",view==="plan"); $("#bList").classList.toggle("hidden",!STOPS.length||view==="plan"); $("#bList").classList.toggle("on",view==="list");
   if(view==="plan"||!STOPS.length){ $("#walk").classList.add("hidden"); $("#stop").classList.add("hidden"); $("#list").classList.add("hidden"); if(view!=="plan"){ view="plan"; $("#plan").classList.remove("hidden"); } updatePlayer(); return; }
   const s=STOPS[idx];
   $("#walk").classList.toggle("hidden",view!=="guide"||mode!=="walk");
