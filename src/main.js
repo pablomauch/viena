@@ -6,8 +6,10 @@ const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){retu
 const prefs=store.get("vie_prefs")||{};
 if(prefs.rate) rate=prefs.rate; if(prefs.auto===false) autoVoice=false;
 const today=new Date().toDateString();
-let told = (store.get("vie_told")||{}); if(told.day!==today) told={day:today};
-function markTold(k){ told[k]=1; store.set("vie_told",told); }
+let told = (store.get("vie_told")||{}); if(told.day!==today){ for(const k in told) if(k.startsWith("near_")) delete told[k]; told.day=today; }
+/* historias que cuentan lo mismo desde distintos lugares: si se escucha una, las otras quedan contadas */
+const SAME=[["g_mozart","poi_mozarttod"],["g_flauta","st_mozartplatz","poi_papageno"],["g_basilisco","st_schonlatern","poi_basilisk"],["g_heroes38","poi_heldenplatz"],["st_stock","poi_stock"],["st_augustiner","poi_augustiner"],["g_revolucion48","st_herrengasse"],["st_favoriten","poi_theresianum"],["st_linke","poi_papageno"],["poi_schubert","st_gumpendorfer"],["ch_prunksaal_0","poi_pallavicini"],["ch_hofburg_0","poi_heldenplatz"]];
+function markTold(k){ told[k]=1; for(const g of SAME) if(g.includes(k)) g.forEach(x=>told[x]=1); store.set("vie_told",told); }
 const strip = s => (s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
 
 /* ======================= VOZ ======================= */
@@ -72,10 +74,10 @@ function premiumFail(e){
   if(e&&(e.status===401||e.status===403||e.status===402||e.status===429)){ premiumBroken=true; toast(`Voz premium: ${e.status===401?"clave inválida":e.status===429?"sin crédito o límite alcanzado":"acceso rechazado"}. Uso la voz del teléfono.`); }
   else toast("La voz premium no respondió; sigo con la del teléfono.");
 }
-function chunk(text){ const clean=text.replace(/<[^>]+>/g,""); const parts=clean.replace(/([\.\?\!:])\s+/g,"$1|").split(/\||\n+/).map(s=>s.trim()).filter(Boolean); const out=[];let buf=""; for(const p of parts){ if((buf+" "+p).length>(premiumOn()?650:200)&&buf){out.push(buf);buf=p}else{buf=buf?buf+" "+p:p} } if(buf) out.push(buf); return out; }
+function chunk(text){ const clean=text.replace(/<[^>]+>/g,""); const parts=clean.replace(/([\.\?\!:])\s+/g,"$1|").split(/\||\n+/).map(s=>s.trim()).filter(Boolean); const out=[];let buf=""; for(const p of parts){ if((buf+" "+p).length>(premiumOn()?260:200)&&buf){out.push(buf);buf=p}else{buf=buf?buf+" "+p:p} } if(buf) out.push(buf); return out; }
 function hardCancel(){ gen++; if(synth) synth.cancel(); try{ AUD.pause(); }catch(e){} }
 /* say: reemplaza lo que suena */
-function say(text,label){ if(!synth){ toast("Este navegador no tiene voz."); return; } hardCancel(); resumeAfter=null; queue=chunk(text); nowLabel=label||""; paused=false; next(); }
+function say(text,label){ if(!synth){ toast("Este navegador no tiene voz."); return; } pendingAfter=null; hardCancel(); resumeAfter=null; queue=chunk(text); nowLabel=label||""; paused=false; next(); }
 /* sayIfFree: solo si no está hablando (historias automáticas) */
 function sayIfFree(text,label){ if(speaking||paused) return false; say(text,label); return true; }
 /* sayUrgent: indicación de giro; interrumpe y luego retoma la historia */
@@ -87,10 +89,14 @@ function sayUrgent(text){
 }
 function sayBetween(text){
   if(!synth) return;
-  if(!speaking||paused||premiumOn()||nowLabel==="Indicación"){ sayUrgent(text); return; }
+  if(!speaking||paused){ sayUrgent(text); return; }
+  if(nowLabel==="Indicación"){ queue.push("\u200B"+text); return; }
   queue.unshift("\u200B"+text); /* entra entre dos frases, sin cortar; marcada para no repetirla al retomar */
 }
+let pendingAfter=null;
+function sayAfter(text,label){ if(!speaking||paused){ say(text,label); return; } resumeAfter=null; queue=[]; pendingAfter={text,label}; }
 function next(){
+  if(pendingAfter){ const p=pendingAfter; pendingAfter=null; queue=chunk(p.text); nowLabel=p.label||""; resumeAfter=null; }
   if(!queue.length && resumeAfter){ queue=resumeAfter.q; nowLabel=resumeAfter.label; resumeAfter=null; }
   if(!queue.length){ speaking=false; cur=""; lastSpeechEnd=Date.now(); updatePlayer(); setTimeout(onSpeechEnd,1400); return; }
   speaking=true; cur=queue.shift();
@@ -113,7 +119,7 @@ function deviceSpeak(text,my){
   u.onerror=e=>{ if(my===gen && e.error!=="interrupted" && e.error!=="canceled" && !paused) next(); };
   synth.speak(u); updatePlayer();
 }
-function stopVoice(){ chainOn=false; hardCancel(); speaking=false; queue=[]; resumeAfter=null; paused=false; lastSpeechEnd=Date.now(); updatePlayer(); }
+function stopVoice(){ pendingAfter=null; chainOn=false; hardCancel(); speaking=false; queue=[]; resumeAfter=null; paused=false; lastSpeechEnd=Date.now(); updatePlayer(); }
 function togglePause(){
   if(!speaking && !STOPS.length){ if(typeof pdId!=="undefined"&&pdId&&$("#pd").classList.contains("on")){ const p=P(pdId); say(`${p.name}. ${BRIEF[p.id]||p.narr}`,p.name);} return; }
   if(!speaking){ if(mode==="stop") say(STOPS[idx].narr,STOPS[idx].name); else legSay(true); return; }
@@ -277,17 +283,17 @@ function checkSteps(){
     const st=route.steps[i], d=dist(pos,st.loc);
     if(d<26){
       for(let j=i0;j<=i;j++) route.steps[j].done=true;
-      if(isTurn(st) && autoVoice && !stationary){ sayUrgent(`Acá, ${lc(stepText(st).tx)}.`); walkedSinceInstr=0; }
+      if(isTurn(st) && autoVoice && !stationary){ const t=`Acá, ${lc(stepText(st).tx)}.`; if(route.steps[i].pre) sayBetween(t); else sayUrgent(t); walkedSinceInstr=0; }
       updateNav(); return;
     }
   }
   const st=route.steps[i0], d=dist(pos,st.loc);
-  if(isTurn(st) && !st.pre && d<75 && d>35 && autoVoice && !stationary){ st.pre=true; sayBetween(`En unos ${Math.round(d/10)*10} metros, ${lc(stepText(st).tx)}.`); walkedSinceInstr=0; }
+  if(isTurn(st) && !st.pre && d<100 && d>30 && autoVoice && !stationary){ st.pre=true; sayBetween(`En unos ${Math.round(d/10)*10} metros, ${lc(stepText(st).tx)}.`); walkedSinceInstr=0; }
 }
 const OKS=["Van bien, sigan por esta calle.","Perfecto, sigan así.","Bien encaminados. Sigan derecho.","Todo en orden, sigan por aquí."];
 function reassure(){
   if(!route||route.straight||!pos||stationary||speaking||paused||!autoVoice) return;
-  if(walkedSinceInstr<170) return;
+  if(walkedSinceInstr<320) return;
   if(distToLine(pos,route.line)>25) return;
   const nx=route.steps.find(x=>!x.done); let extra="";
   if(nx && isTurn(nx)){ const d=Math.round(dist(pos,nx.loc)/10)*10; if(d>80) extra=` En unos ${d} metros tendrán que ${lc(stepText(nx).tx).replace("giren","girar")}.`; }
@@ -508,7 +514,7 @@ function arrive(auto){
   mode="stop"; view="guide"; visited[STOPS[idx].id]=true; render();
   if(auto) toast("📍 ¡Llegaron a "+STOPS[idx].name+"!");
   try{ navigator.vibrate&&navigator.vibrate([120,60,120]); }catch(e){}
-  if(!told["stop_"+STOPS[idx].id] || !auto){ markTold("stop_"+STOPS[idx].id); if(autoVoice||!auto){ chainOn=true; const n=(CHAPTERS[STOPS[idx].id]||[]).length; say(`Llegamos. ${STOPS[idx].narr}`,STOPS[idx].name); } }
+  if(!told["stop_"+STOPS[idx].id] || !auto){ markTold("stop_"+STOPS[idx].id); if(autoVoice||!auto){ chainOn=true; const n=(CHAPTERS[STOPS[idx].id]||[]).length; (auto?sayAfter:say)(`Llegamos. ${STOPS[idx].narr}`,STOPS[idx].name); } }
   window.scrollTo({top:0,behavior:"smooth"});
 }
 function nextUnvisited(){
