@@ -191,6 +191,13 @@ Por qué ir: la vuelta en la noria da una vista lindísima de la ciudad.
 Tiempo: una hora, más el viaje en metro.
 
 Mi consejo: lindo, pero no es prioridad en un fin de semana corto.`,
+swarovski:`Qué van a ver: la tienda de Swarovski más grande de Viena, de tres pisos, con joyas, figuras de cristal e instalaciones de arte que van cambiando, y un bar de champagne.
+
+Por qué ir: es más que una tienda: las vitrinas y las instalaciones son un espectáculo.
+
+Tiempo: unos cuarenta y cinco minutos.
+
+Mi consejo: el sábado cierra a las 18 y el domingo no abre. Hay una experiencia gratuita a las 10:30 y a las 17:00.`,
 cafecentral:`Qué van a ver: el café más famoso de Viena, bajo bóvedas de palacio, donde jugaba al ajedrez Trotsky.
 
 Por qué ir: es la experiencia del café vienés en su versión más majestuosa.

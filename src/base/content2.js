@@ -274,6 +274,27 @@ Ese parlamento lo agregó Orson Welles por su cuenta. Y los suizos le hicieron n
  ans:"Quince, de colores rojo y blanco. Antes de 1945 eran treinta.",
  tip:"Con el sol bajo de la tarde, la vista desde la cabina llega hasta la catedral y los Alpes."
 },
+{
+ id:"swarovski", name:"Swarovski Kristallwelten", hu:"Swarovski Kristallwelten Store Wien", cats:["dia"], lat:48.20545, lng:16.37065, r:40, visit:45,
+ hours:["","09:00-20:00","09:00-20:00","09:00-20:00","09:00-20:00","09:00-20:00","09:00-18:00"], le:0,
+ hnote:"Kärntner Straße 24. Sábado 9–18, domingo cerrado. Hay una experiencia gratuita sobre Swarovski y la cultura pop, de lunes a sábado a las 10:30 y a las 17:00, sin reserva: se pide en la recepción. En el primer piso, bar de champagne Moët & Chandon.",
+ short:"Tres pisos de cristal, joyas e instalaciones de arte",
+ approach:`Vamos a Swarovski Kristallwelten, los Mundos de Cristal, en plena Kärntner Straße. Swarovski es una empresa austríaca, aunque su fundador no lo era: Daniel Swarovski era un tallador de vidrio de Bohemia, en la actual República Checa.
+
+En 1892 patentó una máquina eléctrica para tallar cristal con una precisión que a mano era imposible. Tres años después, en 1895, se instaló en Wattens, un pueblo del Tirol, buscando la energía hidráulica de los Alpes y un lugar lejos de los competidores que quisieran copiarle la máquina. Ahí sigue la empresa hoy.`,
+ narr:`Están en el Swarovski Kristallwelten Store de Viena.
+
+Son tres pisos de joyas, relojes, figuras y objetos de cristal, pero sobre todo es una vidriera de arte: Swarovski encarga instalaciones a artistas y diseñadores, que van cambiando. Miren las vitrinas que sobresalen hacia la calle como cubos de vidrio, y adentro, los juegos de luz, espejos y cristal.
+
+El original está en Wattens, en el Tirol, junto a la fábrica: los Kristallwelten, un museo fantástico creado en 1995 por el artista austríaco André Heller para los cien años de la empresa, con un gigante cubierto de pasto que escupe agua por la boca. Esta tienda es su embajada en la capital.
+
+Swarovski tiene una relación muy estrecha con Viena. Cada año diseña las tiaras de las debutantes del Baile de la Ópera, las parejas jóvenes que abren el baile vestidas de blanco. Y sus cristales visten trajes de escenario, vestuarios de cine y lámparas de ópera en todo el mundo.
+
+Si tienen tiempo, suban al primer piso: hay un bar de champagne. Y al salir, miren la vidriera de al lado, en el número 26: es Lobmeyr, el cristalero de la corte imperial desde el siglo diecinueve, que hizo las arañas de la Ópera de Nueva York.`,
+ reto:"Busquen en la vidriera o en las instalaciones algún animal hecho de cristal. ¿Cuál encontraron?",
+ ans:"Los cisnes son la marca de la casa: el cisne es el logo de Swarovski desde los años ochenta, y suele aparecer en las vidrieras.",
+ tip:"Queda en la Kärntner Straße, entre la Ópera y la catedral: entra fácil entre la Cripta Imperial y el Graben."
+},
 /* ---------------- COMER Y BEBER ---------------- */
 {
  id:"cafecentral", name:"Café Central", hu:"Café Central", cats:["comida","dia"], lat:48.21040, lng:16.36550, r:35, visit:60,

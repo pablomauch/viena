@@ -23,7 +23,7 @@ const IMG = { stephansdom:PH.steph, schonbrunn:PH.schon, opera:PH.opera, belvede
 /* sin foto propia: fondo de color + ícono */
 const PICON = { graben:"🕍", kaisergruft:"⚰️", naschmarkt:"🥬", albertina:"🖼️", khm:"🏛️", sangerknaben:"🎶", ankeruhr:"🕰️",
   peterskirche:"⛪", secession:"✨", mq:"🎨", spittelberg:"🎄", parlamento:"🏛️", hausdermusik:"🎼", mozarthaus:"🎹", stadtpark:"🎻",
-  freyung:"🎄", cafecentral:"☕", sacher:"🍰", demel:"🥐", figlmuller:"🍽️", plachutta:"🍲", sperl:"☕", bitzinger:"🌭", kameel:"🥪", hotel:"🛏️" };
+  freyung:"🎄", cafecentral:"☕", sacher:"🍰", demel:"🥐", figlmuller:"🍽️", plachutta:"🍲", sperl:"☕", bitzinger:"🌭", kameel:"🥪", swarovski:"💎", hotel:"🛏️" };
 const SLIDES = [
   [PH.steph,"La catedral de San Esteban"],
   [PH.opera,"La Ópera Estatal"],

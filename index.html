@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Viena">
 <meta name="theme-color" content="#0b101a">
-<meta name="build" content="20261127150654">
+<meta name="build" content="20261128103700">
 <title>Viena a pie · Audioguía</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -491,7 +491,7 @@ html,body{overscroll-behavior-y:contain}
     <h1 class="title">Vie<em>na</em></h1>
     <p class="tagline">Un imperio, dos días y medio y dos mil años de historias, contadas al oído.</p>
     <div class="chips">
-      <span class="chip">🗺️ 35 lugares</span><span class="chip">🎄 Mercados de Navidad</span><span class="chip">🎧 Narrado</span><span class="chip">📍 GPS</span>
+      <span class="chip">🗺️ 36 lugares</span><span class="chip">🎄 Mercados de Navidad</span><span class="chip">🎧 Narrado</span><span class="chip">📍 GPS</span>
     </div>
     <button class="cta" id="go"><span>Armar nuestro recorrido</span><span class="arr">→</span></button>
     <button class="cta2 hidden" id="resume"></button>
@@ -728,7 +728,7 @@ html,body{overscroll-behavior-y:contain}
 
 <div class="toast" id="toast"></div>
 <script>
-const BUILD="20261127150654";
+const BUILD="20261128103700";
 /* ======================= CATÁLOGO DE LUGARES =======================
    cats: imperdible | dia | noche | comida
    hours: [Dom,Lun,Mar,Mié,Jue,Vie,Sáb]  ""=cerrado · "24h" · "HH:MM-HH:MM"
@@ -1252,6 +1252,27 @@ Ese parlamento lo agregó Orson Welles por su cuenta. Y los suizos le hicieron n
  ans:"Quince, de colores rojo y blanco. Antes de 1945 eran treinta.",
  tip:"Con el sol bajo de la tarde, la vista desde la cabina llega hasta la catedral y los Alpes."
 },
+{
+ id:"swarovski", name:"Swarovski Kristallwelten", hu:"Swarovski Kristallwelten Store Wien", cats:["dia"], lat:48.20545, lng:16.37065, r:40, visit:45,
+ hours:["","09:00-20:00","09:00-20:00","09:00-20:00","09:00-20:00","09:00-20:00","09:00-18:00"], le:0,
+ hnote:"Kärntner Straße 24. Sábado 9–18, domingo cerrado. Hay una experiencia gratuita sobre Swarovski y la cultura pop, de lunes a sábado a las 10:30 y a las 17:00, sin reserva: se pide en la recepción. En el primer piso, bar de champagne Moët & Chandon.",
+ short:"Tres pisos de cristal, joyas e instalaciones de arte",
+ approach:`Vamos a Swarovski Kristallwelten, los Mundos de Cristal, en plena Kärntner Straße. Swarovski es una empresa austríaca, aunque su fundador no lo era: Daniel Swarovski era un tallador de vidrio de Bohemia, en la actual República Checa.
+
+En 1892 patentó una máquina eléctrica para tallar cristal con una precisión que a mano era imposible. Tres años después, en 1895, se instaló en Wattens, un pueblo del Tirol, buscando la energía hidráulica de los Alpes y un lugar lejos de los competidores que quisieran copiarle la máquina. Ahí sigue la empresa hoy.`,
+ narr:`Están en el Swarovski Kristallwelten Store de Viena.
+
+Son tres pisos de joyas, relojes, figuras y objetos de cristal, pero sobre todo es una vidriera de arte: Swarovski encarga instalaciones a artistas y diseñadores, que van cambiando. Miren las vitrinas que sobresalen hacia la calle como cubos de vidrio, y adentro, los juegos de luz, espejos y cristal.
+
+El original está en Wattens, en el Tirol, junto a la fábrica: los Kristallwelten, un museo fantástico creado en 1995 por el artista austríaco André Heller para los cien años de la empresa, con un gigante cubierto de pasto que escupe agua por la boca. Esta tienda es su embajada en la capital.
+
+Swarovski tiene una relación muy estrecha con Viena. Cada año diseña las tiaras de las debutantes del Baile de la Ópera, las parejas jóvenes que abren el baile vestidas de blanco. Y sus cristales visten trajes de escenario, vestuarios de cine y lámparas de ópera en todo el mundo.
+
+Si tienen tiempo, suban al primer piso: hay un bar de champagne. Y al salir, miren la vidriera de al lado, en el número 26: es Lobmeyr, el cristalero de la corte imperial desde el siglo diecinueve, que hizo las arañas de la Ópera de Nueva York.`,
+ reto:"Busquen en la vidriera o en las instalaciones algún animal hecho de cristal. ¿Cuál encontraron?",
+ ans:"Los cisnes son la marca de la casa: el cisne es el logo de Swarovski desde los años ochenta, y suele aparecer en las vidrieras.",
+ tip:"Queda en la Kärntner Straße, entre la Ópera y la catedral: entra fácil entre la Cripta Imperial y el Graben."
+},
 /* ---------------- COMER Y BEBER ---------------- */
 {
  id:"cafecentral", name:"Café Central", hu:"Café Central", cats:["comida","dia"], lat:48.21040, lng:16.36550, r:35, visit:60,
@@ -1414,7 +1435,7 @@ const IMG = { stephansdom:PH.steph, schonbrunn:PH.schon, opera:PH.opera, belvede
 /* sin foto propia: fondo de color + ícono */
 const PICON = { graben:"🕍", kaisergruft:"⚰️", naschmarkt:"🥬", albertina:"🖼️", khm:"🏛️", sangerknaben:"🎶", ankeruhr:"🕰️",
   peterskirche:"⛪", secession:"✨", mq:"🎨", spittelberg:"🎄", parlamento:"🏛️", hausdermusik:"🎼", mozarthaus:"🎹", stadtpark:"🎻",
-  freyung:"🎄", cafecentral:"☕", sacher:"🍰", demel:"🥐", figlmuller:"🍽️", plachutta:"🍲", sperl:"☕", bitzinger:"🌭", kameel:"🥪", hotel:"🛏️" };
+  freyung:"🎄", cafecentral:"☕", sacher:"🍰", demel:"🥐", figlmuller:"🍽️", plachutta:"🍲", sperl:"☕", bitzinger:"🌭", kameel:"🥪", swarovski:"💎", hotel:"🛏️" };
 const SLIDES = [
   [PH.steph,"La catedral de San Esteban"],
   [PH.opera,"La Ópera Estatal"],
@@ -1863,6 +1884,13 @@ Por qué ir: la vuelta en la noria da una vista lindísima de la ciudad.
 Tiempo: una hora, más el viaje en metro.
 
 Mi consejo: lindo, pero no es prioridad en un fin de semana corto.`,
+swarovski:`Qué van a ver: la tienda de Swarovski más grande de Viena, de tres pisos, con joyas, figuras de cristal e instalaciones de arte que van cambiando, y un bar de champagne.
+
+Por qué ir: es más que una tienda: las vitrinas y las instalaciones son un espectáculo.
+
+Tiempo: unos cuarenta y cinco minutos.
+
+Mi consejo: el sábado cierra a las 18 y el domingo no abre. Hay una experiencia gratuita a las 10:30 y a las 17:00.`,
 cafecentral:`Qué van a ver: el café más famoso de Viena, bajo bóvedas de palacio, donde jugaba al ajedrez Trotsky.
 
 Por qué ir: es la experiencia del café vienés en su versión más majestuosa.
