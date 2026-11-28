@@ -29,3 +29,5 @@ const _beginLeg=beginLeg; beginLeg=function(intro){ if(!map) initMap(); else reb
 updStoryCount(); $("#score").textContent="⭐ "+quizState.score;
 
 $("#bNextStory").onclick=()=>{ unlockAudio(); const s=STOPS[idx], ch=CHAPTERS[s.id]||[]; if(!ch.some((c,k)=>!told["ch_"+s.id+"_"+k])){ toast("Ya les conté todas las historias de este lugar"); return; } nextStory(); };
+/* botón ✕ arriba en todas las hojas */
+document.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{ const k=b.dataset.x; if(k==="tips") openTips(false); else if(k==="pro") openProl(false); else openSheet(false); });
